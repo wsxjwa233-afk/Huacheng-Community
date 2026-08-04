@@ -1,0 +1,60 @@
+/* uni-app 全局 SCSS 变量 —— 对应设计文档《华町社区小程序 v3.1》§1.1 色彩规范 */
+
+/* 品牌绿 */
+$ht-green: #4caf50;
+$ht-green-light: #e8f5e9;
+$ht-green-dark: #2e7d32;
+
+/* 福利橙 */
+$ht-orange: #ff9800;
+$ht-orange-light: #fff3e0;
+
+/* 价格红 */
+$ht-red: #f44336;
+$ht-price-gray: #9e9e9e;
+
+/* 教育蓝 */
+$ht-blue: #2196f3;
+
+/* 视频黄 */
+$ht-yellow: #ffb300;
+
+/* 内容粉 */
+$ht-pink: #f48fb1;
+
+/* 图标紫 */
+$ht-purple: #9c27b0;
+
+/* 中性色 */
+$ht-bg: #f5f5f5;
+$ht-card: #ffffff;
+$ht-text-primary: #212121;
+$ht-text-secondary: #757575;
+$ht-text-white: #ffffff;
+$ht-border: #e0e0e0;
+
+/* 渐变 */
+$ht-gradient-green: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+$ht-gradient-green-strong: linear-gradient(135deg, #66bb6a 0%, #43a047 100%);
+$ht-gradient-orange: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+$ht-gradient-blue: linear-gradient(135deg, #64b5f6 0%, #2196f3 100%);
+$ht-gradient-yellow: linear-gradient(135deg, #ffd54f 0%, #ffb300 100%);
+$ht-gradient-pink: linear-gradient(135deg, #f06292 0%, #ec407a 100%);
+$ht-gradient-blue-light: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+$ht-gradient-avatar: linear-gradient(135deg, #81c784 0%, #4caf50 100%);
+
+/* 圆角 */
+$ht-radius-lg: 16px;
+$ht-radius-md: 12px;
+$ht-radius-sm: 8px;
+$ht-radius-pill: 4px;
+$ht-radius-round: 24px;
+
+/* 阴影 */
+$ht-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+/* 间距 */
+$ht-margin-page: 16px;
+$ht-padding-card: 16px;
+$ht-gap-module: 16px;
+$ht-gap-element: 12px;

@@ -1,0 +1,4 @@
+name = "implementer"
+description = "实现单个开发任务：写代码、跑构建与测试，汇报改动文件清单"
+nickname_candidates = ["Implementer", "Imp"]
+model_instructions_file = "E:/Project/social/.codex/agents/implementer.md"

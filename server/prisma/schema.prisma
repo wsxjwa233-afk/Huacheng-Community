@@ -1,0 +1,289 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum AdminStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum OfferingType {
+  COMMUNITY
+  EDUCATION
+}
+
+enum PublicationStatus {
+  DRAFT
+  PUBLISHED
+  OFFLINE
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAYMENT_FAILED
+  PENDING_SERVICE
+  IN_SERVICE
+  PENDING_REVIEW
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  MOCK
+  WECHAT
+}
+
+enum FeedbackStatus {
+  OPEN
+  PROCESSING
+  RESOLVED
+}
+
+model User {
+  id            String         @id @default(cuid())
+  username      String?        @unique
+  phone         String?        @unique
+  passwordHash  String?
+  nickname      String
+  avatarUrl     String?
+  status        UserStatus     @default(ACTIVE)
+  orders        Order[]
+  reviews       Review[]
+  favorites     Favorite[]
+  notifications Notification[]
+  feedback      Feedback[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model AdminUser {
+  id          String          @id @default(cuid())
+  username    String          @unique
+  passwordHash String
+  name        String
+  status      AdminStatus     @default(ACTIVE)
+  roles       AdminUserRole[]
+  mediaAssets MediaAsset[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+model Role {
+  id          String          @id @default(cuid())
+  code        String          @unique
+  name        String
+  users       AdminUserRole[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String          @id @default(cuid())
+  code        String          @unique
+  name        String
+  roles       RolePermission[]
+}
+
+model AdminUserRole {
+  adminUserId String
+  roleId      String
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  role        Role      @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([adminUserId, roleId])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model Offering {
+  id           String            @id @default(cuid())
+  type         OfferingType
+  name         String
+  category     String
+  description  String            @db.Text
+  price        Decimal           @db.Decimal(10, 2)
+  originalPrice Decimal?         @db.Decimal(10, 2)
+  rating       Decimal?          @db.Decimal(3, 1)
+  volume       Int               @default(0)
+  coverUrl     String?
+  metadata     Json?
+  status       PublicationStatus @default(DRAFT)
+  orders       Order[]
+  reviews      Review[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([type, status])
+  @@index([category])
+}
+
+model Drama {
+  id          String            @id @default(cuid())
+  title       String
+  category    String
+  description String?           @db.Text
+  coverUrl    String?
+  status      PublicationStatus @default(DRAFT)
+  episodes    DramaEpisode[]
+  favorites   Favorite[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+}
+
+model DramaEpisode {
+  id        String   @id @default(cuid())
+  dramaId   String
+  title     String
+  videoUrl  String
+  duration  Int?
+  sortOrder Int      @default(0)
+  drama     Drama    @relation(fields: [dramaId], references: [id], onDelete: Cascade)
+
+  @@index([dramaId, sortOrder])
+}
+
+model Article {
+  id          String            @id @default(cuid())
+  title       String
+  summary     String?
+  content     String            @db.LongText
+  coverUrl    String?
+  status      PublicationStatus @default(DRAFT)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+}
+
+model Banner {
+  id        String            @id @default(cuid())
+  title     String
+  detail    String?
+  imageUrl  String?
+  linkType  String?
+  linkValue String?
+  sortOrder Int               @default(0)
+  status    PublicationStatus @default(DRAFT)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+}
+
+model Order {
+  id              String        @id @default(cuid())
+  orderNo         String        @unique
+  userId          String
+  offeringId      String
+  status          OrderStatus   @default(PENDING_PAYMENT)
+  paymentStatus   PaymentStatus @default(UNPAID)
+  amount          Decimal       @db.Decimal(10, 2)
+  appointmentDate DateTime?
+  appointmentTime String?
+  address         String?
+  contactPhone    String?
+  note            String?       @db.Text
+  user            User          @relation(fields: [userId], references: [id])
+  offering        Offering      @relation(fields: [offeringId], references: [id])
+  payment         Payment?
+  review          Review?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([userId, status])
+  @@index([offeringId])
+}
+
+model Payment {
+  id            String        @id @default(cuid())
+  paymentNo     String        @unique
+  orderId       String        @unique
+  method        PaymentMethod @default(MOCK)
+  status        PaymentStatus @default(UNPAID)
+  amount        Decimal       @db.Decimal(10, 2)
+  transactionNo String?
+  failureReason String?
+  paidAt        DateTime?
+  order         Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Review {
+  id         String    @id @default(cuid())
+  orderId    String    @unique
+  userId     String
+  offeringId String
+  rating     Int
+  content    String    @db.Text
+  images     Json?
+  order      Order     @relation(fields: [orderId], references: [id])
+  user       User      @relation(fields: [userId], references: [id])
+  offering   Offering  @relation(fields: [offeringId], references: [id])
+  createdAt  DateTime  @default(now())
+}
+
+model Favorite {
+  userId    String
+  dramaId   String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  drama     Drama     @relation(fields: [dramaId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@id([userId, dramaId])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  content   String    @db.Text
+  readAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+model Feedback {
+  id          String         @id @default(cuid())
+  userId      String?
+  description String         @db.Text
+  contact     String?
+  status      FeedbackStatus @default(OPEN)
+  user        User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model MediaAsset {
+  id           String    @id @default(cuid())
+  fileName     String
+  url          String
+  mimeType     String
+  size         Int
+  uploaderId   String?
+  uploader     AdminUser? @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+}

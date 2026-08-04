@@ -1,0 +1,8 @@
+.local-mysql*/
+server/.env
+server/node_modules/
+server/dist/
+admin-web/node_modules/
+admin-web/dist/
+miniapp/node_modules/
+miniapp/dist/
