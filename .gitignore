@@ -7,3 +7,4 @@ admin-web/dist/
 miniapp/node_modules/
 miniapp/dist/
 .npm-cache*/
+.autodev/

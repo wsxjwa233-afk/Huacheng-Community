@@ -1,0 +1,10 @@
+{
+  "name": "social-autodev",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Unattended development loop for the social monorepo",
+  "type": "commonjs",
+  "scripts": {
+    "autodev": "node cli.cjs"
+  }
+}

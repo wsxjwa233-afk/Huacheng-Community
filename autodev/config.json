@@ -1,0 +1,17 @@
+{
+  "executor": {
+    "command": "codex.cmd",
+    "sandbox": "workspace-write",
+    "dangerouslyBypassApprovalsAndSandbox": false,
+    "timeoutMinutes": 45
+  },
+  "limits": {
+    "maxRetries": 1,
+    "maxTasksPerRun": 1,
+    "stopAfterNoProgressRuns": 3
+  },
+  "git": {
+    "requireCleanWorktree": true,
+    "autoCommit": true
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "tasks": [
+    {
+      "id": "server_build_hardening",
+      "description": "检查并修复 Nest 服务端生产构建问题，确保 TypeScript/Prisma 输出稳定生成。",
+      "acceptance": [
+        { "cwd": "server", "command": "npm.cmd run build" }
+      ],
+      "dependsOn": []
+    },
+    {
+      "id": "admin_web_build_hardening",
+      "description": "检查并修复管理端 Vue/Vite 生产构建问题。",
+      "acceptance": [
+        { "cwd": "admin-web", "command": "npm.cmd run build" }
+      ],
+      "dependsOn": ["server_build_hardening"]
+    },
+    {
+      "id": "miniapp_build_hardening",
+      "description": "检查并修复 uni-app H5 生产构建问题。",
+      "acceptance": [
+        { "cwd": "miniapp", "command": "npm.cmd run build:h5" }
+      ],
+      "dependsOn": ["admin_web_build_hardening"]
+    }
+  ]
+}
