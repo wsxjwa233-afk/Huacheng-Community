@@ -124,7 +124,10 @@ function executeTask(task, settings, verification = null) {
     env: {
       ...process.env,
       CODEX_HOME: codexHome,
-      HOME: process.env.HOME || process.env.USERPROFILE || root
+      HOME: process.env.HOME || process.env.USERPROFILE || root,
+      GIT_CONFIG_COUNT: '1',
+      GIT_CONFIG_KEY_0: 'safe.directory',
+      GIT_CONFIG_VALUE_0: root
     },
     stdio: ['ignore', 'pipe', 'pipe']
   });
