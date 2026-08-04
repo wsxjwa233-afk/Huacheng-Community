@@ -171,6 +171,17 @@ function status() {
   console.log(JSON.stringify(initialState(plan()), null, 2));
 }
 
+function resetTask(taskId) {
+  ensureRuntime();
+  const tasks = plan();
+  if (!tasks.some((task) => task.id === taskId)) throw new Error(`Unknown task: ${taskId}`);
+  const state = initialState(tasks);
+  state.tasks[taskId] = { status: 'planned', retries: 0 };
+  state.noProgressRuns = 0;
+  saveRun(state, { id: taskId }, { status: 'reset' });
+  console.log(`Reset ${taskId}`);
+}
+
 function runOnce(dryRun = false) {
   const settings = config();
   const tasks = plan();
@@ -253,11 +264,12 @@ function main() {
   const [command, flag, option] = process.argv.slice(2);
   if (command === 'scan') return scan();
   if (command === 'status') return status();
+  if (command === 'reset' && flag) return resetTask(flag);
   if (command === 'run' && flag === '--once') {
     acquireLock();
     try { return runOnce(option === '--dry-run'); } finally { releaseLock(); }
   }
-  console.error('Usage: node autodev/cli.cjs <scan|status|run --once [--dry-run]>');
+  console.error('Usage: node autodev/cli.cjs <scan|status|reset TASK_ID|run --once [--dry-run]>');
   process.exitCode = 2;
 }
 

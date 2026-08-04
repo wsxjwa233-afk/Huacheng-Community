@@ -9,6 +9,7 @@ From the repository root:
 ```powershell
 node autodev/cli.cjs scan
 node autodev/cli.cjs status
+node autodev/cli.cjs reset server_build_hardening
 node autodev/cli.cjs run --once --dry-run
 node autodev/cli.cjs run --once
 ```
