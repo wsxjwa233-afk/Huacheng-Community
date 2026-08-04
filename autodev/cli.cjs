@@ -116,10 +116,16 @@ function executeTask(task, settings, verification = null) {
   args.push(promptFor(task, verification));
   const spawnCommand = process.platform === 'win32' && command.toLowerCase().endsWith('.cmd') ? 'cmd.exe' : command;
   const spawnArgs = spawnCommand === 'cmd.exe' ? ['/d', '/s', '/c', command, ...args] : args;
+  const codexHome = process.env.CODEX_HOME || path.join(process.env.USERPROFILE || root, '.codex');
   const result = spawnSync(spawnCommand, spawnArgs, {
     cwd: root,
     encoding: 'utf8',
     timeout: (executor.timeoutMinutes || 45) * 60 * 1000,
+    env: {
+      ...process.env,
+      CODEX_HOME: codexHome,
+      HOME: process.env.HOME || process.env.USERPROFILE || root
+    },
     stdio: ['ignore', 'pipe', 'pipe']
   });
   return {
